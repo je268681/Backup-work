@@ -1,6 +1,9 @@
  #include "Room.h"
  #include "Player.h"
  #include <iostream>
+ #include <cstdlib>
+ #include "Item.h"
+
  
 
  using namespace std;
@@ -36,7 +39,6 @@ Room::Room(int x, int y, Player * player) {
 Room::~Room() {
 
 }
-
 bool Room::canMove(int x, int y ) {
     if(map[y][x] != '#') {
         return true;
@@ -56,4 +58,13 @@ void Room::draw() {
         }
         cout << endl;
     }
+}
+void Room::placeItem(Item * i, int x, int y) {
+    this->map[y][x] = i->getId();
+}
+
+Item Room::takeItem(int x, int y) {
+    Item newItem(this->map[y][x], Item::getNameFromId(this->map[y][x]));
+    this->map[y][x] = ' ';
+    return newItem;
 }
