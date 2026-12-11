@@ -1,69 +1,68 @@
 #include "Inventory.h"
-#include "Item.h"
-#include <iostream>
-bool Inventory::addItem(Item * i) {
-if(this->count >= this->arrayCapacity) {
-        Item ** bigger = new Item*[this->arrayCapacity * 2];
-        for(int x = 0; x < this->arrayCapacity; x++) {
-            bigger[x] = this->items[x];
-        }
-        delete[] items;
-        this->items = bigger;
-        this->arrayCapacity = this->arrayCapacity * 2;
-        
-    }
-     this->items[count] = i;
+#include <sstream>
 
-    this->count += 1;
-    
+Inventory::Inventory() {
+    this->count = 0;
+    this->arrayCapacity = 2;
+    this->items = new Item*[this->arrayCapacity];
+}
+
+Inventory::~Inventory() {
+    for (int i = 0; i < this->count; i++) {
+        delete this->items[i];
+    }
+    delete[] this->items;
+}
+
+bool Inventory::addItem(Item * i) {
+    if (i == nullptr) {
+        return false;
+    }
+    if (this->count == this->arrayCapacity) {
+        int newCapacity = this->arrayCapacity * 2;
+        Item** bigger = new Item*[newCapacity];
+        for (int idx = 0; idx < this->count; idx++) {
+            bigger[idx] = this->items[idx];
+        }
+        delete[] this->items;
+        this->items = bigger;
+        this->arrayCapacity = newCapacity;
+    }
+    this->items[this->count] = i;
+    this->count++;
     return true;
 }
+
 bool Inventory::removeItem(char id) {
-    bool deleted = false;
-    for(int x = 0; x < count; x++) {
-        if(this->items[x]->getId() == id) {
-            delete this->items[x];
-            this->items[x] = nullptr;
-            deleted = true; 
-        }
-
-        if(deleted == true) {
-            this->items[x - 1] = this->items[x];
-            this->items[x] = nullptr;
-        }
-
-    }
-
-    if(deleted == true) {
-        count -= 1;
-    }
-    return deleted; 
-}
-
-bool Inventory::hasItem(char id) {
-    for(int x = 0; x < count; x++) {
-        if(this->items[x]->getId() == id) {
+    for (int i = 0; i < this->count; i++) {
+        if (this->items[i] != nullptr && this->items[i]->getId() == id) {
+            delete this->items[i];
+            for (int j = i; j < this->count - 1; j++) {
+                this->items[j] = this->items[j + 1];
+            }
+            this->count--;
             return true;
         }
     }
     return false;
 }
-Inventory::Inventory() {
-    this->count = 0;
-    this->arrayCapacity = 2;
-    this->items = new Item*[arrayCapacity];
-}
-Inventory::~Inventory() {
-    for(int x = 0; x < count; x++) {
-        delete this->items[x];
+
+bool Inventory::hasItem(char id) {
+    for (int i = 0; i < this->count; i++) {
+        if (this->items[i] != nullptr && this->items[i]->getId() == id) {
+            return true;
+        }
     }
-    delete[] this->items;
+    return false;
 }
 
 std::string Inventory::printInventory() {
-    std::string result = "";
-    for(int x = 0; x < count; x++) {
-        result += this->items[x]->getName() + "\n";
+    std::ostringstream out;
+    for (int i = 0; i < this->count; i++) {
+        if (i > 0) {
+            out << ", ";
+        }
+        out << this->items[i]->getName();
     }
-    return result;
+    return out.str();
 }
